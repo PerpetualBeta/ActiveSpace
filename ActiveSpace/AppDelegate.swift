@@ -872,11 +872,6 @@ private extension View {
 /// settings UI here, the closure passed to `JorvikSettingsView` would have
 /// no way to react to changes.
 private struct ActiveSpaceSettingsContent: View {
-    /// Kept current by JorvikKit — see `JorvikPermissionWatcher`. This row used to read
-    /// `AXIsProcessTrusted()` inline in `body`, so nothing ever re-rendered it and granting
-    /// the permission left it still asking.
-    @StateObject private var accessibility = JorvikPermissionWatcher.accessibility()
-
 
     let delegate: AppDelegate
     @State private var rowWidth: Int
@@ -1130,26 +1125,13 @@ private struct ActiveSpaceSettingsContent: View {
 
             }
 
-            Section("Permissions") {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Accessibility")
-                        Spacer()
-                        if accessibility.isGranted {
-                            Label("Granted", systemImage: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
-                                .font(.caption)
-                        } else {
-                            Button("Grant Access") {
-                                SpaceSwitcher.ensureAccessibility()
-                            }
-                            .font(.caption)
-                        }
-                    }
-                    Text("Always required. ActiveSpace switches spaces by sending a keystroke, and macOS only lets a trusted app do that.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+            AccessibilityPermissionSettings(
+                appName: "ActiveSpace",
+                purpose: "switches spaces by sending a keystroke, and macOS only lets a trusted app do that, so it needs the full grant.",
+                caption: "Always required. ActiveSpace switches spaces by sending a keystroke, and macOS only lets a trusted app do that."
+            )
+
+            Section("Input Monitoring") {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("Input Monitoring")

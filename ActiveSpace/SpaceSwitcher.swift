@@ -288,11 +288,14 @@ enum SpaceSwitcher {
 
     // MARK: - Public API
 
-    /// Prompts for Accessibility permission if not already granted. Posting a
+    /// Asks for Accessibility permission if not already granted. Posting a
     /// keystroke needs it, exactly as the old synthetic events did.
+    ///
+    /// Version-gated through JorvikKit: system prompt below macOS 27.3; on
+    /// 27.3+ a silent registration that puts the app under Recently Requested
+    /// in the pane's + menu.
     static func ensureAccessibility() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
-        AXIsProcessTrustedWithOptions(options)
+        JorvikPermissionWatcher.promptForAccessibility()
     }
 
     /// Switch to a specific space index (1-based).
