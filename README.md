@@ -60,7 +60,7 @@ Or install it with [Homebrew](https://brew.sh):
 brew install --cask perpetualbeta/jorvik/activespace
 ```
 
-Launch ActiveSpace from `/Applications` and grant Accessibility when prompted.
+Launch ActiveSpace from `/Applications` and grant the Accessibility permission. On macOS 27.3 and later macOS shows no prompt at launch: follow the explainer behind **Grant Access** in Settings (see **Permissions** below).
 
 ## Settings
 
@@ -81,7 +81,7 @@ Auto-updates are handled by Sparkle. Use the **Check for Updates…** entry in t
 
 ## Permissions
 
-- **Accessibility** — always required. ActiveSpace switches spaces by sending a keystroke, and macOS only lets a trusted app do that. macOS prompts on first launch. Names in Mission Control use the same permission to find where each thumbnail is, so they need nothing extra.
+- **Accessibility** — always required. ActiveSpace switches spaces by sending a keystroke, and macOS only lets a trusted app do that. Below macOS 27.3 the system prompt appears on first launch. On macOS 27.3 and later there is no system prompt: **Grant Access** in Settings explains the flow, which is to add ActiveSpace under **+ → Recently Requested** and choose **Override System Protections**. A grant of **Choose Apps** does not work and shows as **Limited**. Names in Mission Control use the same permission to find where each thumbnail is, so they need nothing extra.
 - **Input Monitoring** — only required if you use the keyboard. It exists for the shortcut listener, which is created only when the space-aware Switcher is on, or Follow App Across Spaces is bound, or grid layout is on with an up/down hotkey bound. Turn all of those off and ActiveSpace never asks for it.
 
 ActiveSpace no longer competes with macOS's own Mission Control shortcuts. It uses them, so there is nothing to disable.
