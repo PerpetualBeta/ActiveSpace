@@ -3,6 +3,7 @@ import SwiftUI
 import Combine
 import ServiceManagement
 import Sparkle
+import IOKit.hid
 
 // MARK: - Module-level hotkey state (required for C-compatible CGEvent tap callback)
 
@@ -876,6 +877,17 @@ private struct ActiveSpaceSettingsContent: View {
     let delegate: AppDelegate
     @State private var rowWidth: Int
 
+    /// Input Monitoring has no system announcement, and inferring it from
+    /// whether the listener exists is wrong whenever nothing needs the
+    /// listener: the row then read "not granted" forever, however macOS was
+    /// actually configured. This reads the permission itself, using the
+    /// closure pattern JorvikKit documents for exactly this (the vendored
+    /// watcher cannot import IOKit for every app in the estate).
+    @StateObject private var inputMonitoring =
+        JorvikPermissionWatcher {
+            IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+        }
+
     /// One row per real space, not per shortcut macOS could theoretically bind.
     /// Jonathan's call: do not list sixteen desktops at someone who has four.
     struct SpaceShortcut {
@@ -1136,7 +1148,7 @@ private struct ActiveSpaceSettingsContent: View {
                     HStack {
                         Text("Input Monitoring")
                         Spacer()
-                        if delegate.currentEventTap != nil {
+                        if inputMonitoring.isGranted {
                             Label("Granted", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
                                 .font(.caption)
@@ -1147,13 +1159,18 @@ private struct ActiveSpaceSettingsContent: View {
                             .font(.caption)
                         }
                     }
-                    Text("Only needed if you use the keyboard. The listener is created when the Switcher is on, or Follow App Across Spaces is bound, or grid layout is on with an up or down shortcut bound.")
+                    Text("This row shows whether macOS lets ActiveSpace listen for keys. The listener itself is only created when the Switcher is on, or Follow App Across Spaces is bound, or grid layout is on with an up or down shortcut bound.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
             }
         }
-        .onAppear { refreshSpaceShortcuts() }
+        .onAppear {
+            refreshSpaceShortcuts()
+            // A tap created before the grant failed and is not retried on its
+            // own, so give it another chance whenever the panel comes up.
+            delegate.updateEventTap()
+        }
         // Someone can change these in System Settings while this panel is open,
         // so re-read whenever it comes back to the front rather than only once.
         .onReceive(NotificationCenter.default.publisher(
